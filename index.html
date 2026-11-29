@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Hẻm Cụt Số 4: Ký Giao Kỳ Thi — game kinh dị tâm lý góc nhìn thứ nhất.">
+  <title>Hẻm Cụt Số 4: Ký Giao Kỳ Thi</title>
+  <link rel="icon" href="favicon.ico">
+  <style>
+    :root { --bg: #07090d; --ink: #e7e3d8; --dim: #8b949b; --amber: #fac261; --red: #c8362c; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+      min-height: 100vh; min-height: 100dvh; padding: 12px; }
+    .bar { width: var(--stage); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .name { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .name span { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; font-style: italic;
+      letter-spacing: .04em; text-transform: none; color: var(--amber); }
+    body { --stage: min(calc(100vw - 24px), calc((100vh - 132px) * 16 / 9)); }
+    @supports (height: 100dvh) { body { --stage: min(calc(100vw - 24px), calc((100dvh - 132px) * 16 / 9)); } }
+    .stage { position: relative; width: var(--stage); aspect-ratio: 16 / 9; background: #000;
+      border: 1px solid #1a222b; border-radius: 6px; overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 18px 60px rgba(0,0,0,.75), 0 0 48px rgba(46,86,96,.18); }
+    .stage canvas { display: block; width: 100%; height: 100%; background: #000; outline: none; }
+    .stage:fullscreen { width: 100vw; height: 100vh; aspect-ratio: auto; border: 0; border-radius: 0; }
+    .loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 16px; padding: 24px; text-align: center;
+      background: radial-gradient(ellipse at center, #101820 0%, #07090d 70%); }
+    .loading[hidden] { display: none; }
+    .loading h1 { font-size: clamp(20px, 3.4vw, 40px); letter-spacing: .08em; }
+    .loading p { font-size: clamp(13px, 1.4vw, 17px); color: var(--dim); }
+    .track { width: min(460px, 70%); height: 8px; border-radius: 4px; background: #1b232b; overflow: hidden; }
+    .fill { width: 0; height: 100%; background: linear-gradient(90deg, var(--red), var(--amber)); transition: width .2s; }
+    .percent { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--amber); }
+    .error { color: #ff8a80; max-width: 52ch; line-height: 1.5; }
+    button { flex: none; cursor: pointer; font: inherit; font-size: 15px; font-weight: 700; color: var(--ink);
+      background: #14202a; border: 1px solid #2b3d49; border-radius: 6px; padding: 10px 18px; }
+    button:hover:not(:disabled) { background: #1d2f3d; border-color: var(--amber); }
+    button:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+    button:disabled { cursor: default; opacity: .45; }
+    footer { width: var(--stage); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px;
+      font-size: 13px; color: var(--dim); }
+    footer b { color: var(--ink); border: 1px solid #2b3741; border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+    .note { font-size: 12px; color: #5f6970; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="name">Hẻm Cụt Số 4<span>Kẻ Sống Sót Không Có Mặt</span></div>
+    <button type="button" class="fullscreen" disabled>⛶ Toàn màn hình</button>
+  </header>
+
+  <main class="stage">
+    <canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
+    <div class="loading" role="status">
+      <h1>HẺM CỤT SỐ 4</h1>
+      <p class="status">Đang tải Hẻm Cụt Số 4...</p>
+      <div class="track" role="progressbar" aria-label="Tiến độ tải" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill"></div></div>
+      <div class="percent">0%</div>
+      <p>Đeo tai nghe để nghe rõ tiếng mưa và tiếng gõ cửa.</p>
+    </div>
+  </main>
+
+  <footer>
+    <span><b>WASD</b> Di chuyển</span> ·
+    <span><b>Chuột</b> Quan sát</span> ·
+    <span><b>E</b> Tương tác</span> ·
+    <span><b>F</b> Đèn pin</span> ·
+    <span><b>Esc / P</b> Tạm dừng</span>
+  </footer>
+  <div class="note">Chơi tốt nhất trên máy tính có bàn phím và chuột.</div>
+
+  <script>
+    const canvas = document.querySelector("#unity-canvas");
+    const loading = document.querySelector(".loading");
+    const status = document.querySelector(".status");
+    const track = document.querySelector(".track");
+    const fill = document.querySelector(".fill");
+    const percent = document.querySelector(".percent");
+    const fullscreen = document.querySelector(".fullscreen");
+
+    function showError(message) {
+      loading.hidden = false;
+      status.className = "status error";
+      status.textContent = "Không tải được trò chơi. Hãy tải lại trang hoặc thử trình duyệt khác. (" + message + ")";
+      track.hidden = percent.hidden = true;
+    }
+
+    const buildUrl = "Build";
+    const loaderUrl = buildUrl + "/WebGL_Deploy.loader.js";
+    const config = {
+      arguments: [],
+      dataUrl: buildUrl + "/WebGL_Deploy.data.unityweb",
+      frameworkUrl: buildUrl + "/WebGL_Deploy.framework.js.unityweb",
+      codeUrl: buildUrl + "/WebGL_Deploy.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      // volume and mouse sensitivity are saved to IndexedDB as soon as they are written
+      autoSyncPersistentDataPath: true,
+      companyName: "HemCut",
+      productName: "Hẻm Cụt Số 4: Ký Giao Kỳ Thi",
+      productVersion: "0.1.0",
+      // very dense screens would quadruple the pixels shaded for little visible gain
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      showBanner: (message, type) => {
+        if (type === "error") showError(message);
+        else console.log(message);
+      },
+    };
+
+    const script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onerror = () => showError(loaderUrl);
+    script.onload = () => {
+      createUnityInstance(canvas, config, (progress) => {
+        const value = Math.round(progress * 100);
+        fill.style.width = value + "%";
+        percent.textContent = value + "%";
+        track.setAttribute("aria-valuenow", value);
+      }).then((unityInstance) => {
+        window.unityInstance = unityInstance;
+        loading.hidden = true;
+        fullscreen.disabled = false;
+        fullscreen.addEventListener("click", () => {
+          fullscreen.blur();   // Space must reach the game, not press this button again
+          unityInstance.SetFullscreen(1);
+          canvas.focus();
+        });
+        canvas.focus();
+      }).catch((message) => showError(message));
+    };
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>
