@@ -72,6 +72,29 @@
   <div class="note">Chơi tốt nhất trên máy tính có bàn phím và chuột.</div>
 
   <script>
+    (function () {
+      const origRequestPointerLock = Element.prototype.requestPointerLock;
+      if (typeof origRequestPointerLock === "function") {
+        Element.prototype.requestPointerLock = function () {
+          try {
+            const res = origRequestPointerLock.apply(this, arguments);
+            if (res && typeof res.catch === "function") {
+              res.catch(() => {});
+            }
+            return res;
+          } catch (_) {
+            return Promise.resolve();
+          }
+        };
+      }
+      window.addEventListener("unhandledrejection", (event) => {
+        const msg = String(event && event.reason ? (event.reason.message || event.reason) : "");
+        if (msg.includes("Pointer lock") || msg.includes("NotAllowedError")) {
+          event.preventDefault();
+        }
+      });
+    })();
+
     const canvas = document.querySelector("#unity-canvas");
     const loading = document.querySelector(".loading");
     const status = document.querySelector(".status");
