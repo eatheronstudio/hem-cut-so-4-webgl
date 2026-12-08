@@ -7,6 +7,8 @@ Bản chơi thử (Vertical Slice) game kinh dị tâm lý góc nhìn thứ nh�
 - `Chuột`: Quan sát
 - `E`: Tương tác / Mở cửa / Soi vật phẩm
 - `F`: Bật / tắt đèn pin điện thoại
+- `Tab`: Túi đồ / xem lại gợi ý và nhiệm vụ
+- `Space`: Tiếp tục lời thoại, đóng phụ đề
 - `1` / `2`: Chọn nhánh hội thoại
 - `Esc` / `P`: Tạm dừng
 
